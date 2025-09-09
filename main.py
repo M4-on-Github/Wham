@@ -26,16 +26,22 @@ red = (255,0,0)
 # Sounds we want to use
 pygame.mixer.init()
 hitsound = pygame.mixer.Sound('hit.wav')
+background_music = pygame.mixer.Sound('phonk-execution-chosic.com.mp3')
+background_music.play(-1)  # Play the music in a loop
+background_music.set_volume(0.25)  # Set the volume to 25%
 
 # set up the display
 pygame.init()
 screen = pygame.display.set_mode((700,700))
 pygame.display.set_caption("Whack a Mole!")
-screen.fill(pink)
+# Load and set the background image
+background_image = pygame.image.load(resource_path("bg.png")).convert()
+background_image = pygame.transform.scale(background_image, (700, 700))
+screen.blit(background_image, (0, 0))
 
-moleabsent = image.load(resource_path("molehole.png")).convert()
-molealive = image.load(resource_path("molealive.png")).convert()
-moledead = image.load(resource_path("moledead.png")).convert()
+moleabsent = image.load(resource_path("molehole.png")).convert_alpha()
+molealive = image.load(resource_path("molealive.png")).convert_alpha()
+moledead = image.load(resource_path("moledead.png")).convert_alpha()
 
 # Mole class
 class Mole(Sprite):
@@ -43,6 +49,8 @@ class Mole(Sprite):
         Sprite.__init__(self)
         self.image = moleabsent
         self.rect = self.image.get_rect().move(x,y)
+        self.x = x
+        self.y = y
         self.status = 'absent'
 
 # for timing
@@ -67,7 +75,7 @@ buttonfont = pygame.font.SysFont('Corbel',32)
 buttonfont.set_bold(True)
 
 # create some text
-headerText = headerfont.render("Whack 'A Mole!", True, lightblue, black)
+headerText = headerfont.render("Whack 'A Mole!", True, black, white)
 headerRect = headerText.get_rect()
 headerRect.center = (350,50)
 pygame.draw.rect(screen,black,headerRect)
@@ -98,12 +106,17 @@ screen.blit(startButtonText, startButtonRect)
 allmoles = Group(moles)
 allmoles.draw(screen)
 gameStarted = False
-
+points = 0
 while True:
     for event in pygame.event.get():
         if event.type == QUIT:
             pygame.quit()
             sys.exit()
+        
+        # find mouse position
+        mousePos = pygame.mouse.get_pos()
+        mousex = mousePos[0]
+        mousey = mousePos[1]
 
         if event.type == TIMEREVENT:
             # this means our timer went off!
@@ -125,6 +138,24 @@ while True:
                             if r == 1:
                                 moles[i][j].status = 'absent'
                                 moles[i][j].image = moleabsent
+                        # if dead, check if 2 seconds have passed to make it absent
+                        elif moles[i][j].status == 'dead':
+                            if pygame.time.get_ticks() - moles[i][j].dead_time >= 2000:  # 2000 ms = 2 seconds
+                                moles[i][j].status = 'absent'
+                                moles[i][j].image = moleabsent
+
+                        # check if mole is hit by hammer
+        if gameStarted and event.type == pygame.MOUSEBUTTONDOWN:
+            for i in range(5):
+                for j in range(5):
+                    if moles[i][j].status == 'alive':
+                        if moles[i][j].x <= mousex <= moles[i][j].x+moles[i][j].rect.width and \
+                            moles[i][j].y <= mousey <= moles[i][j].y+moles[i][j].rect.height:
+                            moles[i][j].status = 'dead'
+                            moles[i][j].image = moledead
+                            moles[i][j].dead_time = pygame.time.get_ticks()  # record the time when the mole was hit
+                            hitsound.play()
+                            points += 1
 
 
         # find mouse position
@@ -144,21 +175,42 @@ while True:
                 gameStarted = True
                 pygame.mouse.set_visible(False)
                 cursor_image = pygame.image.load("hammer.png")
+                cursor_image = pygame.transform.scale(cursor_image, (cursor_image.get_width() // 2, cursor_image.get_height() // 2))
                 cursor_rect = cursor_image.get_rect()
+                # cursor_rect.x, cursor_rect.y = pygame.mouse.get_pos()
+            #go back to home page
+            if gameStarted and mousex >= quitButtonx and mousex <= quitButtonx + quitButtonwidth and \
+                    mousey >= quitButtony and mousey <= quitButtony + quitButtonheight:
+                gameStarted = False
+                pygame.mouse.set_visible(True)
+                for i in range(5):
+                    for j in range(5):
+                        moles[i][j].status = 'absent'
+                        moles[i][j].image = moleabsent
 
         # paint the background
-        screen.fill(black)
-
-        # draw the header
-        pygame.draw.rect(screen, black, headerRect)
-        screen.blit(headerText, headerRect)
+        screen.blit(background_image, (0, 0))
 
         # draw the moles
-        allmoles.draw(screen)
+        if gameStarted:
+            allmoles.draw(screen)
+        else:
+            spaceship_image = pygame.image.load(resource_path("spaceship.png")).convert_alpha()
+            spaceship_image = pygame.transform.scale(spaceship_image, (700, 700))
+            spaceship_rect = spaceship_image.get_rect(center=(350, 350))
+            screen.blit(spaceship_image, spaceship_rect)
 
         if gameStarted:
-            cursor_rect.center = pygame.mouse.get_pos()
-            screen.blit(cursor_image, cursor_rect)
+            if mousex >= quitButtonx and mousex <= quitButtonx + quitButtonwidth and \
+                    mousey >= quitButtony and mousey <= quitButtony + quitButtonheight:
+                quitButtonText = buttonfont.render(" Quit ", True, white, red)
+                pygame.mouse.set_visible(True)
+            else:
+                cursor_rect.center = pygame.mouse.get_pos()
+                screen.blit(cursor_image, cursor_rect)
+                quitButtonText = buttonfont.render(" Quit ", True, black, white)
+                pygame.mouse.set_visible(False)
+            screen.blit(quitButtonText, quitButtonRect)
         else:
             # if hovering on a button, change its color
             if mousex >= quitButtonx and mousex <= quitButtonx + quitButtonwidth and \
@@ -179,6 +231,16 @@ while True:
             # draw the start button text
             screen.blit(quitButtonText, quitButtonRect)
             screen.blit(startButtonText, startButtonRect)
+        if gameStarted:
+            pointsText = "Points: " + str(points)
+            pointsSurface = headerfont.render(pointsText, True, black, white)
+            pointsRect = pointsSurface.get_rect(center=(350, 50))  # Adjusted position to avoid overlap
+            pygame.draw.rect(screen, black, pointsRect)
+            screen.blit(pointsSurface, pointsRect)
+        else:
+            # draw the header
+            pygame.draw.rect(screen, white, headerRect)
+            screen.blit(headerText, headerRect)
 
         #update the display
         pygame.display.update()
