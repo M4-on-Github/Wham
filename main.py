@@ -67,10 +67,10 @@ buttonfont = pygame.font.SysFont('Corbel',32)
 buttonfont.set_bold(True)
 
 # create some text
-headerText = headerfont.render("Whack 'A Mole!", True, black, pink)
+headerText = headerfont.render("Whack 'A Mole!", True, lightblue, black)
 headerRect = headerText.get_rect()
 headerRect.center = (350,50)
-pygame.draw.rect(screen,pink,headerRect)
+pygame.draw.rect(screen,black,headerRect)
 screen.blit(headerText, headerRect)
 
 # create text and info for our quit button
@@ -85,14 +85,14 @@ pygame.draw.rect(screen,white,quitButtonRect)
 screen.blit(quitButtonText, quitButtonRect)
 
 # create text and info for our start button
-startButtonText = buttonfont.render(" Start ", True, black, pink)
+startButtonText = buttonfont.render(" Start ", True, white, black)
 startButtonRect = startButtonText.get_rect()
 startButtonx = 400
 startButtony = 600
 startButtonwidth = startButtonRect.width
 startButtonheight = startButtonRect.height
 startButtonRect.topleft = (startButtonx,startButtony)
-pygame.draw.rect(screen,white,startButtonRect)
+pygame.draw.rect(screen,black,startButtonRect)
 screen.blit(startButtonText, startButtonRect)
 
 allmoles = Group(moles)
@@ -147,10 +147,10 @@ while True:
                 cursor_rect = cursor_image.get_rect()
 
         # paint the background
-        screen.fill(pink)
+        screen.fill(black)
 
         # draw the header
-        pygame.draw.rect(screen, pink, headerRect)
+        pygame.draw.rect(screen, black, headerRect)
         screen.blit(headerText, headerRect)
 
         # draw the moles
@@ -163,18 +163,18 @@ while True:
             # if hovering on a button, change its color
             if mousex >= quitButtonx and mousex <= quitButtonx + quitButtonwidth and \
                     mousey >= quitButtony and mousey <= quitButtony + quitButtonheight:
-                quitButtonText = buttonfont.render(" Quit ", True, red, pink)
+                quitButtonText = buttonfont.render(" Quit ", True, white, red)
             else:
-                quitButtonText = buttonfont.render(" Quit ", True, black, pink)
+                quitButtonText = buttonfont.render(" Quit ", True, black, white)
 
             # draw the quit button text
             screen.blit(quitButtonText, quitButtonRect)
 
             if mousex >= startButtonx and mousex <= startButtonx + startButtonwidth and \
                     mousey >= startButtony and mousey <= startButtony + startButtonheight:
-                startButtonText = buttonfont.render(" Start ", True, red, pink)
+                startButtonText = buttonfont.render(" Start ", True, white, red)
             else:
-                startButtonText = buttonfont.render(" Start ", True, black, pink)
+                startButtonText = buttonfont.render(" Start ", True, black, white)
 
             # draw the start button text
             screen.blit(quitButtonText, quitButtonRect)
