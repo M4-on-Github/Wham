@@ -1,19 +1,30 @@
 # random appearance with animation
 import random
+import pygame, sys, os
 from pygame import *
 from pygame.font import Font
 from pygame.sprite import *
-import pygame, sys, os
 from pygame.locals import *
 
 # need for making .exe later
 def resource_path(relative_path):
     try:
-        base_path = sys._MEIPASS
-    except Exception:
-        base_path = os.path.abspath(".")
-
+        # PyInstaller creates a temp folder and stores files in sys._MEIPASS/resource
+        base_path = os.path.join(sys._MEIPASS, "resource")
+    except AttributeError:
+        # In development, use the resource directory
+        base_path = os.path.abspath(".\\resource")
     return os.path.join(base_path, relative_path)
+
+# Resource file paths
+HIT_SOUND_PATH = resource_path('hit.wav')
+BACKGROUND_MUSIC_PATH = resource_path('phonk-execution-chosic.com.mp3')
+BACKGROUND_IMAGE_PATH = resource_path("bg.png")
+MOLE_ABSENT_PATH = resource_path("molehole.png")
+MOLE_ALIVE_PATH = resource_path("molealive.png")
+MOLE_DEAD_PATH = resource_path("moledead.png")
+HAMMER_IMAGE_PATH = resource_path("hammer.png")
+SPACESHIP_IMAGE_PATH = resource_path("spaceship.png")
 
 # Colors we want to use
 pink = (255,157,195)
@@ -25,23 +36,23 @@ red = (255,0,0)
 
 # Sounds we want to use
 pygame.mixer.init()
-hitsound = pygame.mixer.Sound('hit.wav')
-background_music = pygame.mixer.Sound('phonk-execution-chosic.com.mp3')
+hitsound = pygame.mixer.Sound(HIT_SOUND_PATH)
+background_music = pygame.mixer.Sound(BACKGROUND_MUSIC_PATH)
 background_music.play(-1)  # Play the music in a loop
 background_music.set_volume(0.25)  # Set the volume to 25%
 
 # set up the display
 pygame.init()
-screen = pygame.display.set_mode((700,700))
+screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 pygame.display.set_caption("Whack a Mole!")
 # Load and set the background image
-background_image = pygame.image.load(resource_path("bg.png")).convert()
+background_image = pygame.image.load(BACKGROUND_IMAGE_PATH).convert()
 background_image = pygame.transform.scale(background_image, (700, 700))
 screen.blit(background_image, (0, 0))
 
-moleabsent = image.load(resource_path("molehole.png")).convert_alpha()
-molealive = image.load(resource_path("molealive.png")).convert_alpha()
-moledead = image.load(resource_path("moledead.png")).convert_alpha()
+moleabsent = image.load(MOLE_ABSENT_PATH).convert_alpha()
+molealive = image.load(MOLE_ALIVE_PATH).convert_alpha()
+moledead = image.load(MOLE_DEAD_PATH).convert_alpha()
 
 # Mole class
 class Mole(Sprite):
@@ -174,7 +185,7 @@ while True:
                 mousey >= startButtony and mousey <= startButtony + startButtonheight:
                 gameStarted = True
                 pygame.mouse.set_visible(False)
-                cursor_image = pygame.image.load("hammer.png")
+                cursor_image = pygame.image.load(HAMMER_IMAGE_PATH)
                 cursor_image = pygame.transform.scale(cursor_image, (cursor_image.get_width() // 2, cursor_image.get_height() // 2))
                 cursor_rect = cursor_image.get_rect()
                 # cursor_rect.x, cursor_rect.y = pygame.mouse.get_pos()
@@ -195,7 +206,7 @@ while True:
         if gameStarted:
             allmoles.draw(screen)
         else:
-            spaceship_image = pygame.image.load(resource_path("spaceship.png")).convert_alpha()
+            spaceship_image = pygame.image.load(SPACESHIP_IMAGE_PATH).convert_alpha()
             spaceship_image = pygame.transform.scale(spaceship_image, (700, 700))
             spaceship_rect = spaceship_image.get_rect(center=(350, 350))
             screen.blit(spaceship_image, spaceship_rect)
