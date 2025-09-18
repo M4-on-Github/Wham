@@ -1,0 +1,1 @@
+python -m PyInstaller --onefile --windowed --add-data "resource;resource" --icon=mole.ico main.py

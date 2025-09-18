@@ -1,9 +1,9 @@
 # random appearance with animation
 import random
+import pygame, sys, os
 from pygame import *
 from pygame.font import Font
 from pygame.sprite import *
-import pygame, sys, os
 from pygame.locals import *
 
 # need for making .exe later
